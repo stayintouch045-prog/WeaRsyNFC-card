@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carte de visite</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mut:#6b7280;--ac:#4f46e5;--bd:#e5e7eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1117;--card:#181b24;--tx:#eef0f6;--mut:#9aa1b2;--bd:#2a2f3c;--ac:#818cf8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.c{width:100%;max-width:420px;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:24px;text-align:center}
+.av{width:72px;height:72px;border-radius:50%;background:var(--ac);color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+h1{margin:0;font-size:1.4rem}
+.m{color:var(--mut);margin:4px 0}
+.b{display:block;width:100%;padding:15px;margin-top:12px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:1.05rem;font-family:inherit;text-decoration:none;cursor:pointer}
+.b.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.b small{display:block;opacity:.75;font-size:.8rem;margin-top:2px}
+.q{margin-top:16px;font-size:.9rem;color:var(--mut)}
+.ms{display:none;margin-top:10px;color:var(--mut);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="c">
+<div class="av" id="av">👤</div>
+<h1 id="nm">…</h1>
+<p class="m" id="tt"></p>
+<p class="q">اختر ما يناسبك · Choisissez selon votre situation</p>
+<a class="b p" id="on" href="#" target="_blank" rel="noopener">🌐 فتح الصفحة على الإنترنت<small>Ouvrir la page en ligne</small></a>
+<button class="b" id="off" type="button">📥 حفظ جهة الاتصال (بدون إنترنت)<small>Enregistrer le contact (hors ligne)</small></button>
+<p class="ms" id="ms">✅ تم تنزيل الملف، افتحه لإضافة جهة الاتصال · Fichier téléchargé, ouvrez-le pour l'ajouter.</p>
+</div>
+<script>
+var D={};
+try{
+ var h=location.hash.slice(1).replace(/-/g,"+").replace(/_/g,"/");
+ var b=atob(h),a=new Uint8Array(b.length);
+ for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+ D=JSON.parse(new TextDecoder().decode(a));
+}catch(e){}
+var g=function(i){return document.getElementById(i)};
+g("nm").textContent=D.n||"بطاقة غير صالحة";
+g("tt").textContent=[D.t,D.o].filter(Boolean).join(" · ");
+if(D.n)g("av").textContent=D.n.trim().charAt(0).toUpperCase();
+if(D.u){g("on").href=D.u}else{g("on").style.display="none"}
+function vcf(){
+ var p=(D.n||"").trim().split(/\s+/),l=p.length>1?p.pop():"",f=p.join(" ");
+ var L=["BEGIN:VCARD","VERSION:3.0","N:"+l+";"+f+";;;","FN:"+D.n];
+ if(D.o)L.push("ORG:"+D.o);
+ if(D.t)L.push("TITLE:"+D.t);
+ if(D.p)L.push("TEL;TYPE=CELL:"+D.p);
+ if(D.e)L.push("EMAIL:"+D.e);
+ if(D.w)L.push("URL:"+D.w);
+ if(D.a)L.push("ADR:;;"+D.a+";;;;");
+ L.push("END:VCARD");return L.join("\r\n");
+}
+g("off").onclick=function(){
+ if(!D.n)return;
+ var u=URL.createObjectURL(new Blob([vcf()],{type:"text/vcard"})),k=document.createElement("a");
+ k.href=u;k.download=(D.n.replace(/\s+/g,"_")||"contact")+".vcf";document.body.appendChild(k);k.click();k.remove();
+ g("ms").style.display="block";
+};
+</script>
+</body>
+</html>
